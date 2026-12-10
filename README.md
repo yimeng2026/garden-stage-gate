@@ -16,3 +16,7 @@
 | [garden-meta-audit](https://github.com/yimeng2026/garden-meta-audit) | 元审计对象 |
 
 **完整目录**：[garden-index](https://github.com/yimeng2026/garden-index)
+
+---
+
+**跨线连接层**：[映射表](https://github.com/yimeng2026/garden-crosswalk) · [领域模板](https://github.com/yimeng2026/garden-templates) · [端到端演示](https://github.com/yimeng2026/garden-demo) · [总索引](https://github.com/yimeng2026/garden-index)
