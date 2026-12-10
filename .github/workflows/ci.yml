@@ -1,0 +1,19 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: required files exist
+        run: |
+          test -f README.md
+          test -f docs/立项说明书.md
+          test -f templates/预注册模板.md
+          test -f templates/阶段门评审表.md
+          test -f docs/数据纪律.md
+          test -f docs/复用矩阵.md
+          test -f ledger/ledger.csv
+          echo structure OK
+      - name: ledger header
+        run: head -1 ledger/ledger.csv | grep -q record_id
