@@ -9,11 +9,42 @@ jobs:
         run: |
           test -f README.md
           test -f docs/立项说明书.md
+          test -f docs/专利立项论文.md || test -f docs/项目立项论文.md
           test -f templates/预注册模板.md
           test -f templates/阶段门评审表.md
           test -f docs/数据纪律.md
           test -f docs/复用矩阵.md
           test -f ledger/ledger.csv
           echo structure OK
-      - name: ledger header
-        run: head -1 ledger/ledger.csv | grep -q record_id
+      - name: ledger validation (schema + enums)
+        run: |
+          python - <<'PY'
+          import csv, sys
+          rows = list(csv.reader(open("ledger/ledger.csv", encoding="utf-8")))
+          header = rows[0]
+          need = ["record_id","date","project","batch","device_id","research_phase",
+                  "instrument","instrument_cal_valid_until","operator","prereg_commit",
+                  "raw_file","raw_sha256","verdict","notes"]
+          missing = [c for c in need if c not in header]
+          assert not missing, "ledger missing columns: %s" % missing
+          i_phase = header.index("research_phase"); i_v = header.index("verdict")
+          for r in rows[1:]:
+              if len(r) != len(header):
+                  sys.exit("ledger row length mismatch (格式损坏): %r" % r[:3])
+              if r[i_phase] not in ("Exploratory", "Confirmatory"):
+                  sys.exit("research_phase must be Exploratory|Confirmatory: %r" % r[:3])
+              if r[i_v] not in ("通过", "未通过", "跳过", "受阻", "未运行"):
+                  sys.exit("verdict must be 五态之一: %r" % r[:3])
+          print("ledger OK (%d data rows)" % (len(rows)-1))
+          PY
+      - name: sha256 format check
+        run: |
+          python - <<'PY'
+          import csv, re
+          rows = list(csv.reader(open("ledger/ledger.csv", encoding="utf-8")))
+          h = rows[0]; i = h.index("raw_sha256")
+          for r in rows[1:]:
+              if r[i] and not re.fullmatch(r"[0-9a-f]{64}", r[i]):
+                  sys.exit("raw_sha256 must be 64-hex: %r" % r[i])
+          print("sha256 format OK")
+          PY
